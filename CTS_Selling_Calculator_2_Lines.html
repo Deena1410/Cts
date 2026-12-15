@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b35">
+<title>CTS Selling Calculator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f5;color:#17231f;font-family:Arial,sans-serif}
+main{max-width:460px;margin:auto;padding:16px}
+header{background:#173b35;color:#fff;padding:19px;border-radius:15px;margin-bottom:14px}
+h1{font-size:22px;margin:0}header p{font-size:13px;margin:6px 0 0;color:#dce9e3}
+.card{background:#fff;border:1px solid #dce5e0;border-radius:15px;padding:16px}
+label{display:block;font-weight:700;font-size:14px;margin:13px 0 6px}
+input{width:100%;padding:14px;border:1px solid #cbd7d0;border-radius:10px;font-size:18px}
+.output{margin-top:18px;padding:16px;background:#f0f5f1;border-radius:12px;white-space:pre-wrap;font-family:Arial,sans-serif;font-size:17px;line-height:1.8;font-weight:700}
+button{width:100%;padding:15px;border:0;border-radius:11px;background:#173b35;color:white;font-size:16px;font-weight:700;margin-top:14px}
+#status{font-size:13px;color:#17633a;margin-top:10px;min-height:18px}
+.note{font-size:12px;color:#68776f;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+<header><h1>CTS Selling Calculator</h1><p>Offline • Quick Copy</p></header>
+<section class="card">
+<label for="cts">CTS Weight</label>
+<input id="cts" type="number" inputmode="decimal" step="0.01" placeholder="CTS Weight">
+<label for="purchase">Purchase Amount per Carat (₹)</label>
+<input id="purchase" type="number" inputmode="decimal" step="0.01" placeholder="Purchase Amount">
+<div class="output" id="output">CTS Weight : —
+Selling per Carat Amount : —</div>
+<button id="copy" disabled>Copy 2 Lines</button>
+<div id="status"></div>
+<p class="note">75% margin தானாகக் கணக்கிடப்படும். Copy செய்து WhatsApp-ல் Paste செய்யலாம்.</p>
+</section>
+</main>
+<script>
+const cts=document.getElementById('cts'),purchase=document.getElementById('purchase');
+const output=document.getElementById('output'),copy=document.getElementById('copy'),status=document.getElementById('status');
+let textToCopy='';
+function rupees(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+function update(){
+ const c=Number(cts.value),p=Number(purchase.value);
+ const ok=cts.value.trim()!==''&&purchase.value.trim()!==''&&c>0&&p>0;
+ if(ok){
+  const selling=p/(1-0.75);
+  textToCopy='CTS Weight : '+c.toFixed(2)+' CTS\nSelling per Carat Amount : '+rupees(selling);
+  output.textContent=textToCopy;copy.disabled=false;
+ }else{
+  textToCopy='';output.textContent='CTS Weight : —\nSelling per Carat Amount : —';copy.disabled=true;
+ }
+ status.textContent='';
+}
+cts.addEventListener('input',update);purchase.addEventListener('input',update);
+copy.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(textToCopy);status.textContent='Copied! WhatsApp-ல் Paste செய்யலாம்.';}
+ catch(e){
+  const t=document.createElement('textarea');t.value=textToCopy;document.body.appendChild(t);t.select();
+  try{document.execCommand('copy');status.textContent='Copied! WhatsApp-ல் Paste செய்யலாம்.';}
+  catch(err){status.textContent='Copy ஆகவில்லை. மீண்டும் முயற்சி செய்.';}
+  t.remove();
+ }
+});
+</script>
+</body>
+</html>
